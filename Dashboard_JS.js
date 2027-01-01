@@ -3269,7 +3269,8 @@ let fireStationRecords = [];
 /* ---------- Render Fire Station Page ---------- */
 
 async function renderFireStation(){
-
+  window.location.href = "./Fire-stations/index.html";
+  return;
   window.currentDashboardPage =
     'fire-station';
 
