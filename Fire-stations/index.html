@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nashik Kumbh Fire Dispatch Routing</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="map"></div>
+
+    <header class="top-command-bar">
+        <div class="brand-title">
+            <div>
+                <h2>Kumbh Fire Dispatch GIS</h2>
+                <p>Nashik Fire Control Room</p>
+            </div>
+        </div>
+
+        <div class="top-action-buttons">
+            <button id="locateBtn" class="btn btn-primary btn-top">
+                Use My GPS Location
+            </button>
+            <button id="pickOnMapBtn" class="btn btn-dark btn-top">
+                Select Fire Point on Map
+            </button>
+            <button id="clearIncidentBtn" class="btn btn-danger btn-top" style="display: none;">
+                Clear Incident Point
+            </button>
+        </div>
+    </header>
+
+    <div id="selectionBanner" class="selection-banner" style="display: none;">
+        <span id="selectionBannerText">Click anywhere on the map to place the fire incident point</span>
+        <button id="cancelSelectionBtn" class="btn-banner-cancel">Cancel</button>
+    </div>
+
+    <aside id="sidebar" class="sidebar">
+        <section class="card bed-desk-card">
+            <div class="card-title">Control Room Tender Desk</div>
+            <input type="text" id="stationSearchInput" class="control-input"
+                   placeholder="Type letters to filter fire stations..."
+                   oninput="filterStationList()" autocomplete="off">
+
+            <div id="stationSearchResults" class="search-results-box"></div>
+
+            <div id="selectedStationLabel" style="font-size: 11px; font-weight: bold; color: #d84315; margin: 4px 0;">
+                No fire station selected
+            </div>
+            <input type="hidden" id="selectedStationId">
+
+            <div class="bed-update-row">
+                <input type="number" id="sidebarTenderInput" class="control-input bed-num-input" min="0" placeholder="Tenders">
+                <button id="sidebarSaveTendersBtn" class="btn btn-primary btn-sm" onclick="saveTendersFromSidebar()">Update Tenders</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-title">Road Closure Controls</div>
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+                <button id="multiBlockToggleBtn" class="btn btn-dark btn-sm" onclick="toggleMultiBlockMode()">
+                    Click-Select Multiple Links
+                </button>
+                <button id="boxBlockToggleBtn" class="btn btn-dark btn-sm" onclick="toggleBoxBlockMode()">
+                    Drag Box to Block Zone
+                </button>
+            </div>
+
+            <div id="multiBlockActions" style="display: none; margin-top: 8px; padding-top: 6px; border-top: 1px solid #eee;">
+                <div style="font-size: 11px; color: #444; margin-bottom: 5px;">
+                    Selected links: <strong id="queuedLinksCount" style="color: #e65100;">0</strong>
+                </div>
+                <div style="display: flex; gap: 4px;">
+                    <button class="btn btn-danger btn-sm" onclick="applyBatchRoadStatus('CLOSED')">Block All</button>
+                    <button class="btn btn-primary btn-sm" onclick="applyBatchRoadStatus('OPEN')">Reopen All</button>
+                    <button class="btn btn-sm" style="background:#757575; color:#fff;" onclick="clearQueuedLinks()">Clear</button>
+                </div>
+            </div>
+
+            <div class="closed-status-bar">
+                <span>Total Closed Links:</span>
+                <strong id="closedLinkCount" style="color: #d32f2f;">0</strong>
+            </div>
+        </section>
+
+        <section id="metricsCard" class="card status-card" style="display: none;">
+            <div class="card-title">Network Metrics</div>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <span class="metric-value" id="nodeCount">-</span>
+                    <span class="metric-label">Nodes</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="linkCount">-</span>
+                    <span class="metric-label">Links</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="vertexCount">-</span>
+                    <span class="metric-label">Vertices</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-value" id="stationCount">-</span>
+                    <span class="metric-label">Fire Stations</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="card legend-card">
+            <div class="card-title">Map Legend</div>
+            <div class="legend-grid">
+                <div class="legend-item"><span class="legend-line road"></span> Open road links (Click any to block)</div>
+                <div class="legend-item"><span class="legend-line road-closed"></span> Closed road links</div>
+                <div class="legend-item"><span class="legend-line road-queued"></span> Selected for batch action</div>
+                <div class="legend-item"><span class="legend-line fire-connector"></span> Fire station connectors (12)</div>
+                <div class="legend-item"><span class="legend-dot station"></span> Fire Stations (Tenders &gt; 0)</div>
+                <div class="legend-item"><span class="legend-line route-1"></span> 1st Fastest Route</div>
+                <div class="legend-item"><span class="legend-line route-2"></span> 2nd Fastest Route</div>
+                <div class="legend-item"><span class="legend-line route-3"></span> 3rd Fastest Route</div>
+            </div>
+        </section>
+    </aside>
+
+    <button id="sidebarToggle" class="sidebar-toggle" onclick="toggleSidebar()">Tools</button>
+
+    <div id="loading" class="loading-toast">
+        <div class="spinner"></div>
+        <span id="loadingText">Initializing fire routing network...</span>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
