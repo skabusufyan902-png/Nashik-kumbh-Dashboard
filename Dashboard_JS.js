@@ -1620,15 +1620,15 @@ function renderHome(dayType = null) {
         }
 
 
-        /* PARKING */
+       /* PARKING */
 
-        if (module === 'parking') {
+if (module === 'parking') {
 
-          renderParking();
+  window.location.href = "./parking/index.html";
 
-          return;
+  return;
 
-        }
+}
 
 
         /* EMERGENCY */
@@ -7532,10 +7532,10 @@ function bindNav() {
           return;
         }
 
-        if (module === 'parking') {
-          renderParking();
-          return;
-        }
+       if (module === 'parking') {
+         window.location.href = "./parking/index.html";
+         return;
+       }
 
         if (module === 'emergency') {
           renderEmergency();
